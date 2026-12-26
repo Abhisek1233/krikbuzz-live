@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: krikbuzz
+      POSTGRES_PASSWORD: krikbuzz_dev_password
+      POSTGRES_DB: krikbuzz_live
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U krikbuzz -d krikbuzz_live']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - '6379:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgres://krikbuzz:krikbuzz_dev_password@postgres:5432/krikbuzz_live
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: dev-docker-jwt-secret-change-in-production-32chars
+      ADMIN_EMAIL: admin@krikbuzz.local
+      ADMIN_PASSWORD: dev-admin-password-change-me
+      MATCH_OVERS: 5
+      BALL_INTERVAL_MS: 2500
+      LLM_PROVIDER: none
+    ports:
+      - '3000:3000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  pgdata:

@@ -1,0 +1,338 @@
+@import 'tailwindcss';
+
+@theme {
+  /* Strict 10-token daytime cricket-ground palette (no purple, no neon, no default Tailwind palette) */
+  --color-*: initial;
+  --color-chalk: #f7fafb;
+  --color-white: #ffffff;
+  --color-sky: #dceff9;
+  --color-blue: #1d6f9c;
+  --color-grass: #2e7d4f;
+  --color-grey: #55666f;
+  --color-line: #d9e2e7;
+  --color-ink: #1f2d36;
+  --color-brick: #b4472e;
+  --color-amber: #e8b23a;
+
+  --font-sans: 'Source Sans 3', system-ui, -apple-system, sans-serif;
+  --font-score: 'Barlow Condensed', system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-chalk);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    color-scheme: light;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--color-chalk);
+    /* Soft daytime sky-and-outfield ambient washes so liquid glass surfaces visibly refract light */
+    background-image:
+      radial-gradient(
+        ellipse 72% 48% at 14% 0%,
+        color-mix(in oklab, var(--color-sky) 88%, var(--color-white)),
+        transparent 68%
+      ),
+      radial-gradient(
+        ellipse 58% 42% at 90% 8%,
+        color-mix(in oklab, var(--color-grass) 13%, transparent),
+        transparent 65%
+      ),
+      radial-gradient(
+        ellipse 62% 48% at 84% 96%,
+        color-mix(in oklab, var(--color-sky) 70%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        ellipse 50% 40% at 8% 88%,
+        color-mix(in oklab, var(--color-amber) 12%, transparent),
+        transparent 72%
+      );
+    background-attachment: fixed;
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 2px;
+  }
+}
+
+/* Liquid Glass daytime surface tokens */
+.glass-header {
+  background: color-mix(in oklab, var(--color-white) 89%, var(--color-sky) 11%);
+  backdrop-filter: blur(28px) saturate(150%);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+  border-bottom: 1px solid color-mix(in oklab, var(--color-white) 82%, var(--color-line) 75%);
+  box-shadow:
+    inset 0 -1px 0 color-mix(in oklab, var(--color-white) 72%, transparent),
+    0 10px 28px -18px color-mix(in oklab, var(--color-ink) 32%, transparent);
+}
+
+.glass-modal {
+  background: color-mix(in oklab, var(--color-white) 95%, var(--color-sky) 5%);
+  backdrop-filter: blur(32px) saturate(150%);
+  -webkit-backdrop-filter: blur(32px) saturate(150%);
+  border: 1px solid color-mix(in oklab, var(--color-white) 90%, var(--color-line));
+  box-shadow:
+    inset 0 1.5px 0 color-mix(in oklab, var(--color-white) 98%, transparent),
+    0 24px 60px -20px color-mix(in oklab, var(--color-ink) 40%, transparent);
+}
+
+.glass-scoreboard {
+  background: linear-gradient(
+    145deg,
+    color-mix(in oklab, var(--color-sky) 82%, var(--color-white) 18%),
+    color-mix(in oklab, var(--color-sky) 62%, var(--color-white) 30%)
+  );
+  backdrop-filter: blur(26px) saturate(150%);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  border: 1px solid color-mix(in oklab, var(--color-white) 86%, var(--color-line));
+  box-shadow:
+    inset 0 1.5px 0 color-mix(in oklab, var(--color-white) 95%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--color-blue) 14%, transparent),
+    0 18px 42px -24px color-mix(in oklab, var(--color-ink) 32%, transparent),
+    0 4px 14px -6px color-mix(in oklab, var(--color-blue) 18%, transparent);
+}
+
+.glass-panel {
+  background: color-mix(in oklab, var(--color-white) 74%, transparent);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid color-mix(in oklab, var(--color-white) 82%, var(--color-line));
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--color-white) 92%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--color-line) 55%, transparent),
+    0 14px 36px -24px color-mix(in oklab, var(--color-ink) 26%, transparent);
+}
+
+.glass-inset {
+  background: color-mix(in oklab, var(--color-chalk) 78%, var(--color-white) 15%);
+  border: 1px solid color-mix(in oklab, var(--color-line) 85%, var(--color-white));
+  box-shadow: inset 0 1px 2px color-mix(in oklab, var(--color-ink) 5%, transparent);
+}
+
+.glass-pill {
+  background: color-mix(in oklab, var(--color-white) 70%, var(--color-sky) 12%);
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  border: 1px solid color-mix(in oklab, var(--color-white) 88%, var(--color-line));
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--color-white) 95%, transparent),
+    0 2px 10px -4px color-mix(in oklab, var(--color-ink) 16%, transparent);
+}
+
+.glass-control {
+  transition:
+    background-color 160ms ease-out,
+    border-color 160ms ease-out,
+    box-shadow 160ms ease-out,
+    scale 140ms ease-out;
+}
+.glass-control:active:not(:disabled) {
+  scale: 0.975;
+}
+
+.glass-tabbar {
+  background: color-mix(in oklab, var(--color-white) 92%, var(--color-sky) 8%);
+  backdrop-filter: blur(28px) saturate(155%);
+  -webkit-backdrop-filter: blur(28px) saturate(155%);
+  border-top: 1px solid color-mix(in oklab, var(--color-white) 90%, var(--color-line));
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--color-white) 98%, transparent),
+    0 -12px 30px -18px color-mix(in oklab, var(--color-ink) 32%, transparent);
+}
+
+.font-score {
+  font-family: var(--font-score);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Visually hidden helper for screen readers */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Skip link */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0.5rem;
+  z-index: 60;
+}
+.skip-link:focus {
+  position: fixed;
+  left: 0.75rem;
+  top: 0.75rem;
+  padding: 0.65rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--color-blue);
+  color: var(--color-white);
+  font-weight: 600;
+}
+
+/* Native modal dialog liquid-glass framing + scroll containment */
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+  max-width: min(94vw, 27rem);
+  width: 100%;
+}
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: color-mix(in oklab, var(--color-ink) 44%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    animation: glass-dialog-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .animate-score-bump {
+    animation: score-bump 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .animate-ball-pop {
+    animation: ball-pop 340ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .animate-wicket-pulse {
+    animation: wicket-pulse 640ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .animate-row-enter {
+    animation: row-enter 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .skeleton[aria-busy='true'] .skel-bar {
+    background-image: linear-gradient(
+      110deg,
+      transparent 20%,
+      color-mix(in oklab, var(--color-white) 72%, transparent) 50%,
+      transparent 80%
+    );
+    background-size: 220% 100%;
+    animation: skel-shimmer 1.6s linear infinite;
+  }
+}
+
+@keyframes glass-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes score-bump {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes ball-pop {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.72);
+  }
+  65% {
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes wicket-pulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-brick) 45%, transparent);
+  }
+  50% {
+    transform: scale(1.015);
+    box-shadow: 0 0 0 12px color-mix(in oklab, var(--color-brick) 0%, transparent);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@keyframes row-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes skel-shimmer {
+  from {
+    background-position: 180% 0;
+  }
+  to {
+    background-position: -40% 0;
+  }
+}
+
+/* Responsive table wrapper */
+.table-wrapper {
+  overflow-x: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
+
+/* Active ARIA tab underline (non-color indicator for WCAG 1.4.1) */
+[role='tab'] {
+  position: relative;
+}
+[role='tab'][aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0.5rem 0;
+  border-block-end: 2.5px solid var(--color-blue);
+  border-radius: 2px;
+}
+
+/* Forced colors support for skeleton bars */
+@media (forced-colors: active) {
+  .skeleton[aria-busy='true'] .skel-bar {
+    forced-color-adjust: none;
+    background: GrayText;
+  }
+}
+
+/* Subtle custom scrollbar */
+.glass-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--color-grey) 32%, transparent) transparent;
+}
