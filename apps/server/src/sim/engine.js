@@ -124,7 +124,6 @@ export function createMatchEngine({
         );
         const nextSeq = seqRows[0].max_seq + 1;
         const tsMs = Date.now();
-        const tsDate = new Date(tsMs);
 
         const provisionalBall = {
           type: 'ball',
@@ -156,11 +155,12 @@ export function createMatchEngine({
           score,
         };
 
-        await client.query(
+        const { rows: insertedBall } = await client.query(
           `INSERT INTO balls (
              match_id, seq, cycle, innings, over_no, ball_no, is_legal,
              batter, bowler, runs_bat, runs_extra, extra_type, wicket, ts
-           ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13::jsonb,$14)`,
+           ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13::jsonb,now())
+           RETURNING ts`,
           [
             matchId,
             ballMsg.seq,
@@ -175,9 +175,15 @@ export function createMatchEngine({
             ballMsg.runs.extra,
             ballMsg.extraType,
             ballMsg.wicket ? JSON.stringify(ballMsg.wicket) : null,
-            tsDate,
           ]
         );
+        // Align ball timestamp with PostgreSQL clock so prediction lock checks never skew across hosts
+        if (insertedBall[0]?.ts) {
+          ballMsg.ts =
+            insertedBall[0].ts instanceof Date
+              ? insertedBall[0].ts.getTime()
+              : new Date(insertedBall[0].ts).getTime();
+        }
 
         await client.query(
           `UPDATE matches

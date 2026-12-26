@@ -88,7 +88,10 @@ export function createWsHub({ server, pool, bus }) {
     const hasSince = rawSince !== null && rawSince !== '';
     const parsedSince = hasSince ? Number(rawSince) : undefined;
     const since =
-      hasSince && Number.isFinite(parsedSince) && parsedSince >= 0
+      hasSince &&
+      Number.isFinite(parsedSince) &&
+      parsedSince >= 0 &&
+      parsedSince <= 2_147_483_647
         ? Math.floor(parsedSince)
         : undefined;
 

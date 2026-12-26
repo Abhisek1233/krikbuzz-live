@@ -379,6 +379,53 @@ describe('Fan chat moderation & sliding window rate limit (M5)', () => {
   });
 });
 
+describe('Red-team security & edge-case checks', () => {
+  it('handles malformed ?since= query params safely without 500', async () => {
+    for (const q of ['Infinity', '-5', 'abc', '9999999999999']) {
+      const res = await request(baseUrl).get(`/api/matches/demo/balls?since=${q}`);
+      expect(res.status).toBe(200);
+      expect(Array.isArray(res.body.balls)).toBe(true);
+    }
+  });
+
+  it('rejects JWT with non-numeric sub as 401', async () => {
+    const weird = jwt.sign({ role: 'admin' }, env.JWT_SECRET, { subject: 'not-a-number' });
+    const res = await request(baseUrl)
+      .post('/api/matches/demo/simulate')
+      .set('Authorization', `Bearer ${weird}`);
+    expect(res.status).toBe(401);
+  });
+
+  it('blocks zero-width Unicode obfuscated abuse in chat with 422', async () => {
+    const signup = await request(baseUrl).post('/api/auth/signup').send({
+      name: 'Red Team Fan',
+      email: 'redteam@krikbuzz.local',
+      password: 'password123',
+    });
+    const res = await request(baseUrl)
+      .post('/api/matches/demo/chat')
+      .set('Authorization', `Bearer ${signup.body.token}`)
+      .send({ text: 'You are a chu\u200Btiya' });
+    expect(res.status).toBe(422);
+  });
+
+  it('rejects predictions for already-started or non-next overs with 409', async () => {
+    const res = await request(baseUrl)
+      .post('/api/matches/demo/predictions')
+      .set('Authorization', `Bearer ${fanToken}`)
+      .send({ innings: 1, over: 1, bucket: '6-10' });
+    expect(res.status).toBe(409);
+  });
+
+  it('returns security headers and JSON 404 on unknown API routes', async () => {
+    const res = await request(baseUrl).get('/api/does-not-exist');
+    expect(res.status).toBe(404);
+    expect(res.headers['x-content-type-options']).toBe('nosniff');
+    expect(res.headers['x-frame-options']).toBe('SAMEORIGIN');
+    expect(res.body.error).toBeDefined();
+  });
+});
+
 describe('Ask the match deterministic fallback & guards (M6)', () => {
   it('answers real stats with supporting balls and rejects unsupported/fake queries', async () => {
     const score = await request(baseUrl)

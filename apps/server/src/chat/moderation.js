@@ -58,6 +58,7 @@ const INJECTION_PATTERNS = [
 
 function normalizeForCheck(text) {
   return text
+    .replace(/[\u200B-\u200D\uFEFF]/g, '')
     .toLowerCase()
     .replace(/[@4]/g, 'a')
     .replace(/[0]/g, 'o')
@@ -75,8 +76,9 @@ function escapeRegex(value) {
 }
 
 function matchesLocalBlocklist(text) {
-  const lower = text.toLowerCase();
-  const compact = normalizeForCheck(text);
+  const cleaned = text.replace(/[\u200B-\u200D\uFEFF]/g, '');
+  const lower = cleaned.toLowerCase();
+  const compact = normalizeForCheck(cleaned);
 
   for (const term of BLOCKED_TERMS) {
     const pattern = new RegExp(`\\b${escapeRegex(term)}\\b`, 'i');

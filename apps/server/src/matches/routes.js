@@ -88,8 +88,15 @@ export function createMatchesRouter({
   router.get('/:id/balls', async (req, res, next) => {
     try {
       const rawSince = req.query.since;
-      const since =
-        rawSince !== undefined && rawSince !== '' ? Math.max(0, Math.floor(Number(rawSince) || 0)) : 0;
+      let since = 0;
+      if (rawSince !== undefined && rawSince !== '') {
+        const parsed = Number(rawSince);
+        if (!Number.isFinite(parsed) || parsed < 0 || parsed > 2_147_483_647) {
+          since = 0;
+        } else {
+          since = Math.floor(parsed);
+        }
+      }
 
       const { rows: exists } = await pool.query('SELECT 1 FROM matches WHERE id = $1', [
         req.params.id,
@@ -156,16 +163,21 @@ export function createMatchesRouter({
       // G1: If this instance is not the Redis leader and a leader URL is configured, forward
       if (leaderLock && !leaderLock.isLeader && env.LEADER_INTERNAL_URL) {
         const target = `${env.LEADER_INTERNAL_URL.replace(/\/$/, '')}/api/matches/${encodeURIComponent(req.params.id)}/simulate`;
-        const forwarded = await fetch(target, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: req.headers.authorization,
-          },
-          body: JSON.stringify(parsed.data ?? {}),
-        });
-        const data = await forwarded.json();
-        return res.status(forwarded.status).json(data);
+        try {
+          const forwarded = await fetch(target, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: req.headers.authorization,
+            },
+            body: JSON.stringify(parsed.data ?? {}),
+            signal: AbortSignal.timeout(5000),
+          });
+          const data = await forwarded.json();
+          return res.status(forwarded.status).json(data);
+        } catch {
+          return res.status(502).json({ error: 'Leader instance unreachable' });
+        }
       }
 
       const result = await engine.bowlOneBall(req.params.id, {

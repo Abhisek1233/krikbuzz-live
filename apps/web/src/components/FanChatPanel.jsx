@@ -123,7 +123,7 @@ export function FanChatPanel({
                     </time>
                   </div>
                   {/* Rendered strictly as plain text */}
-                  <p className="mt-0.5 break-words text-sm leading-snug text-ink">{msg.body}</p>
+                  <p className="mt-0.5 break-words text-sm leading-snug text-ink">{msg.body ?? msg.text}</p>
                 </div>
               </article>
             );

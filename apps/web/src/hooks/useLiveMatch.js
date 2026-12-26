@@ -55,6 +55,8 @@ export function useLiveMatch(matchId) {
 
   const matchMetaRef = useRef(null);
   const matchStateRef = useRef(null);
+  const commentaryRef = useRef({});
+  const summariesRef = useRef([]);
   const lastSeqRef = useRef(0);
   const seenSeqsRef = useRef(new Set());
   const wsRef = useRef(null);
@@ -203,8 +205,8 @@ export function useLiveMatch(matchId) {
             match: matchMetaRef.current,
             scorecard: nextScorecard,
             recentBalls: trimmed.slice(-60),
-            commentary: {},
-            summaries: [],
+            commentary: commentaryRef.current,
+            summaries: summariesRef.current,
             lastSeq: lastSeqRef.current,
           });
         }
@@ -250,6 +252,8 @@ export function useLiveMatch(matchId) {
 
       matchMetaRef.current = meta;
       matchStateRef.current = rebuilt;
+      commentaryRef.current = snap.commentary ?? {};
+      summariesRef.current = snap.summaries ?? [];
       lastSeqRef.current = snap.lastSeq ?? (recent.at(-1)?.seq ?? 0);
       seenSeqsRef.current = new Set(recent.map((b) => b.seq));
 
@@ -335,7 +339,11 @@ export function useLiveMatch(matchId) {
         if (payload.type === 'ball') {
           applyIncomingBall(payload, { fromReplay: wasDisconnectedRef.current });
         } else if (payload.type === 'commentary') {
-          setCommentary((prev) => ({ ...prev, [payload.ballSeq]: payload.text }));
+          setCommentary((prev) => {
+            const next = { ...prev, [payload.ballSeq]: payload.text };
+            commentaryRef.current = next;
+            return next;
+          });
         } else if (payload.type === 'chat' && payload.message) {
           setMessages((prev) => {
             if (prev.some((m) => m.id === payload.message.id)) return prev;
@@ -344,10 +352,14 @@ export function useLiveMatch(matchId) {
         } else if (payload.type === 'leaderboard' && Array.isArray(payload.rows)) {
           setLeaderboard(payload.rows);
         } else if (payload.type === 'summary') {
-          setSummaries((prev) => [
-            ...prev.filter((s) => s.innings !== payload.innings),
-            { innings: payload.innings, lines: payload.lines, source: payload.source },
-          ]);
+          setSummaries((prev) => {
+            const next = [
+              ...prev.filter((s) => s.innings !== payload.innings),
+              { innings: payload.innings, lines: payload.lines, source: payload.source },
+            ];
+            summariesRef.current = next;
+            return next;
+          });
         }
       };
 

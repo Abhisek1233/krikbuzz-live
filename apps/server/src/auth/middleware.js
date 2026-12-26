@@ -17,8 +17,12 @@ export function createRequireAuth(jwtSecret) {
     }
     try {
       const payload = jwt.verify(token, jwtSecret);
+      const userId = Number(payload.sub);
+      if (!Number.isInteger(userId) || userId <= 0) {
+        return res.status(401).json({ error: 'Invalid or expired token' });
+      }
       req.user = {
-        id: Number(payload.sub),
+        id: userId,
         email: payload.email,
         name: payload.name,
         role: payload.role,

@@ -30,6 +30,14 @@ export function createApp({
 }) {
   const app = express();
   app.disable('x-powered-by');
+  // Respect single reverse proxy hop (Render / Railway / Fly) so rate limits see real client IPs
+  app.set('trust proxy', 1);
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    next();
+  });
   app.use(express.json({ limit: '128kb' }));
 
   const requireAuth = createRequireAuth(env.JWT_SECRET);
