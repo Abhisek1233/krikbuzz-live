@@ -31,6 +31,32 @@ flowchart LR
 6. **Multi-instance scaling (G1):** When `REDIS_URL` is configured, the server uses Redis pub/sub (`RedisBus`), a renewable leader lease (`RedisLeaderLock`) so only one node runs the simulator, and a Redis sorted-set sliding-window chat rate limiter.
 7. **Offline PWA & Push:** A service worker (`apps/web/public/sw.js`) caches the app shell and handles Web Push wicket notifications via VAPID keys. The web client caches the latest scorecard, commentary, and innings summaries in `localStorage` with a saved timestamp.
 
+## Data Model
+
+All tables live in PostgreSQL (`apps/server/migrations/001_init.sql` & `002_summary_and_push.sql`):
+
+| Table | Purpose | Key Constraints / Indexes |
+| --- | --- | --- |
+| `users` | Fan & admin accounts | `email UNIQUE` (lowercase), `role CHECK (role IN ('fan', 'admin'))` |
+| `matches` | Live match metadata, squads, JSONB state, prediction lock | `id PRIMARY KEY` (`'demo'`), `cycle`, `locked_innings`, `locked_over`, `locked_at` |
+| `balls` | Append-only sequenced deliveries & commentary | `PRIMARY KEY (match_id, seq)`, index on `(match_id, cycle, innings, over_no)` |
+| `predictions` | Next-over run bucket picks & settled points | `bucket CHECK ('0-5','6-10','11+')`, `UNIQUE (user_id, match_id, cycle, innings, over_no)` |
+| `messages` | Persisted fan chat | Index on `(match_id, id DESC)` |
+| `innings_summaries` | G2 3-highlight innings summaries | `PRIMARY KEY (match_id, cycle, innings)` |
+| `push_subscriptions` | Web Push VAPID endpoints | `endpoint UNIQUE` |
+| `commentary_cache` | Optional persistent commentary cache | `cache_key PRIMARY KEY` |
+
+## Key Trade-Offs
+
+| Decision | Trade-off Chosen | Why |
+| --- | --- | --- |
+| **Native `ws` vs Socket.IO** | Plain WebSockets (`ws`) | Matches the exact `/ws?matchId=&since=` contract with zero protocol overhead and tiny frame size for 50-client / 100k-fan fan-out. |
+| **Single-writer `MAX(seq) + 1` vs DB `SEQUENCE`** | Row lock + `MAX(seq) + 1` inside transaction | Guarantees contiguous, gap-free sequence numbers across rollbacks and restarts (DB sequences skip numbers on failed inserts). |
+| **Intent-only LLM vs free-form RAG** | Strict JSON intent + code computation | Slightly narrower phrasing flexibility, but **zero hallucinated cricket stats** — every number comes straight from stored balls. |
+| **Async commentary queue vs inline LLM call** | Detached side-path queue | Commentary may arrive a fraction of a second after the ball, ensuring a slow or down LLM **never delays** live scores. |
+| **PostgreSQL lock timestamp (`now()`) vs JS `Date.now()`** | DB clock everywhere | Prevents multi-host clock drift when comparing `predictions.created_at` against `balls.ts`. |
+| **Single-origin Express vs separate frontend/backend hosts** | One Node service serves web, `/api`, `/ws` | Zero CORS friction, one live URL for contract tests, and simpler deployment. |
+
 ## Scaling Bottlenecks at 100,000 Concurrent Fans
 
 First bottleneck: single-process WebSocket fan-out (~500 bytes × 100k ≈ 50 MB per ball, ~20 MB/s at 2.5 s/ball before commentary and chat), followed by reconnect storms hitting PostgreSQL and chat fan-out.

@@ -239,3 +239,15 @@ BASE_URL=https://krikbuzz-live-hu37.onrender.com npm run load
 - Express enables `trust proxy` (`1` hop), `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, and `128kb` JSON body limits.
 - Secrets stay strictly in environment variables (`.env` and `.pgdata` are gitignored).
 - Current public deployment runs on Render's free tier (paired with an external `/api/health` keep-alive ping); production scale beyond a single node simply enables additional instances behind a load balancer sharing Neon PostgreSQL and Upstash Redis (`REDIS_URL` is already active).
+
+---
+
+## Test Logins & AI Usage Log
+
+### Test Logins
+- **Fan account:** Any judge can self-register in seconds via **Sign up** (always receives `role: "fan"`, `409` on duplicate email).
+- **Admin account (`role: "admin"`):** Seeded from `ADMIN_EMAIL` / `ADMIN_PASSWORD` environment variables. Shared privately with the organisers (never committed to Git).
+
+### AI Usage Log
+- **Development assistance:** Built with AI pair-programming assistance (Antigravity / Gemini) for architecture scaffolding, test authoring, red-team auditing, UI polish, and deployment debugging. Every file, contract rule, SQL migration, and edge case was tested and verified locally (`36/36` tests, `0` lint errors) and live on Render (`50/50` clients + contiguous replay).
+- **Runtime AI usage inside Krikbuzz Live:** Groq (`llama-3.1-8b-instant`, configurable to Gemini) is called **strictly** for (1) async one-line ball commentary, (2) Ask the Match JSON intent classification, (3) secondary fan-chat moderation classification, and (4) wording of 3 code-picked innings summary highlights. The LLM never calculates or supplies numbers; deterministic code and template fallbacks guarantee zero invented stats and zero blocked ball writes.
