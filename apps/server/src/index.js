@@ -45,13 +45,32 @@ async function main() {
   let chatRateLimiter;
 
   if (env.REDIS_URL) {
-    redisPub = new Redis(env.REDIS_URL, { maxRetriesPerRequest: 2 });
-    redisSub = new Redis(env.REDIS_URL, { maxRetriesPerRequest: 2 });
-    redisCmd = new Redis(env.REDIS_URL, { maxRetriesPerRequest: 2 });
+    // Upstash and managed TLS Redis hosts require TLS (even if redis:// was pasted without the extra 's')
+    const rawRedisUrl = env.REDIS_URL.trim().replace(/^redis:\/\/([^@]+@[^:/]*\.upstash\.io)/i, 'rediss://$1');
+    const useTls = rawRedisUrl.toLowerCase().startsWith('rediss://');
+    const makeRedisClient = (label) => {
+      const client = new Redis(rawRedisUrl, {
+        maxRetriesPerRequest: null,
+        enableReadyCheck: false,
+        family: 0,
+        ...(useTls ? { tls: {} } : {}),
+        retryStrategy(times) {
+          return Math.min(times * 500, 5000);
+        },
+      });
+      client.on('error', (err) => {
+        console.error(`[redis:${label}] ${err.message}`);
+      });
+      return client;
+    };
+
+    redisPub = makeRedisClient('pub');
+    redisSub = makeRedisClient('sub');
+    redisCmd = makeRedisClient('cmd');
     bus = createRedisBus(redisPub, redisSub);
     leaderLock = createRedisLeaderLock(redisCmd, `krikbuzz:sim:leader:${env.DEMO_MATCH_ID}`);
     chatRateLimiter = createRedisChatRateLimiter(redisCmd);
-    console.log('[boot] Redis mode enabled (pub/sub, leader lock, rate limit)');
+    console.log(`[boot] Redis mode enabled (tls=${useTls}, pub/sub, leader lock, rate limit)`);
   } else {
     bus = createMemoryBus();
     leaderLock = createMemoryLeaderLock();
