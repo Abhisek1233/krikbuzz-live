@@ -156,7 +156,7 @@ export function PredictionsPanel({
               <button
                 type="submit"
                 disabled={submitting}
-                className="glass-control min-h-[44px] w-full rounded-2xl bg-blue px-4 py-2.5 text-sm font-semibold text-white hover:bg-ink disabled:opacity-60"
+                className="glass-control btn-primary min-h-[44px] w-full rounded-2xl px-4 py-2.5 text-sm font-semibold disabled:opacity-60"
               >
                 {isAuthenticated
                   ? submitting

@@ -79,13 +79,19 @@ export const predictionInputSchema = z.object({
   over: z.number().int().min(1).optional(),
 });
 
-export const chatInputSchema = z.object({
-  body: z
-    .string()
-    .trim()
-    .min(1, 'Write a message first')
-    .max(280, 'Message must be 280 characters or fewer'),
-});
+export const chatInputSchema = z
+  .object({
+    text: z.string().trim().min(1, 'Write a message first').max(280, 'Message must be 280 characters or fewer').optional(),
+    body: z.string().trim().min(1, 'Write a message first').max(280, 'Message must be 280 characters or fewer').optional(),
+  })
+  .refine((data) => Boolean(data.text || data.body), {
+    message: 'Write a message first',
+    path: ['text'],
+  })
+  .transform((data) => ({
+    text: data.text ?? data.body,
+    body: data.text ?? data.body,
+  }));
 
 export const askInputSchema = z.object({
   question: z

@@ -40,10 +40,21 @@ export default function App() {
   const [simulating, setSimulating] = useState(false);
   const [simNotice, setSimNotice] = useState(null);
   const [showMiniScore, setShowMiniScore] = useState(false);
+  const [welcomeBanner, setWelcomeBanner] = useState(null);
 
   const auth = useAuth();
   const push = usePush();
   const live = useLiveMatch(matchId);
+
+  const handleAuthSuccess = (loggedInUser) => {
+    const isAdmin = loggedInUser?.role === 'admin';
+    setWelcomeBanner(
+      isAdmin
+        ? `Signed in as ${loggedInUser.name} (Admin). Referee bowl controls, Predict, Chat, and Ask are now unlocked.`
+        : `Signed in as ${loggedInUser.name}. Predict overs, Fan Chat, and Ask the Match are now unlocked.`
+    );
+    setTimeout(() => setWelcomeBanner(null), 6500);
+  };
 
   useEffect(() => {
     const onScroll = () => {
@@ -70,13 +81,13 @@ export default function App() {
       .catch(() => {});
   }, []);
 
-  async function handleAdminBowl() {
+  async function handleAdminBowl(outcome) {
     if (!auth.isAdmin || simulating) return;
     setSimulating(true);
     setSimNotice(null);
     try {
-      const res = await api.simulateBall(matchId);
-      setSimNotice(`Bowled #${res.ball.seq}`);
+      const res = await api.simulateBall(matchId, outcome);
+      setSimNotice(`Bowled #${res.ball.seq}${outcome ? ` (${outcome})` : ''}`);
       setTimeout(() => setSimNotice(null), 2200);
     } catch (err) {
       setSimNotice(err.message);
@@ -118,7 +129,7 @@ export default function App() {
 
       {/* Top translucent liquid-glass header */}
       <header className="glass-header sticky top-0 z-30">
-        <div className="mx-auto flex w-full max-w-[82rem] items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
+        <div className="mx-auto flex w-full max-w-[90rem] items-center justify-between gap-3 px-3 py-2 sm:px-5 lg:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
             <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brick text-white shadow-sm">
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -194,23 +205,35 @@ export default function App() {
             {auth.isAdmin && (
               <button
                 type="button"
-                onClick={handleAdminBowl}
+                onClick={() => handleAdminBowl()}
                 disabled={simulating}
-                className="glass-control min-h-[40px] rounded-xl bg-grass px-3 text-xs font-semibold text-white hover:bg-ink disabled:opacity-60"
+                className="glass-control btn-admin min-h-[40px] rounded-xl px-3.5 text-xs font-semibold disabled:opacity-60"
               >
                 {simulating ? 'Bowling...' : 'Bowl ball'}
               </button>
             )}
 
             {auth.isAuthenticated ? (
-              <div className="flex items-center gap-1.5">
-                <span className="hidden max-w-[8rem] truncate text-xs font-semibold text-ink sm:inline">
-                  {auth.user.name}
-                </span>
+              <div className="flex items-center gap-2">
+                <div className="hidden items-center gap-1.5 sm:flex">
+                  <span className="max-w-[9rem] truncate text-xs font-semibold text-ink">
+                    {auth.user.name}
+                  </span>
+                  <span
+                    className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                      auth.isAdmin ? 'bg-grass/15 text-grass' : 'bg-sky text-blue'
+                    }`}
+                  >
+                    {auth.isAdmin ? 'Admin' : 'Fan'}
+                  </span>
+                </div>
                 <button
                   type="button"
-                  onClick={auth.logout}
-                  className="glass-control glass-pill min-h-[40px] rounded-xl px-3 text-xs font-semibold text-ink hover:border-blue"
+                  onClick={() => {
+                    auth.logout();
+                    setWelcomeBanner(null);
+                  }}
+                  className="glass-control glass-pill min-h-[40px] rounded-xl px-3 text-xs font-semibold text-ink hover:border-blue hover:bg-sky/50"
                 >
                   Sign out
                 </button>
@@ -219,7 +242,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setAuthOpen(true)}
-                className="glass-control inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-blue px-3.5 text-xs font-semibold text-white hover:bg-ink"
+                className="glass-control btn-primary inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-4 text-xs font-semibold"
               >
                 <IconUser />
                 <span>Sign in</span>
@@ -229,7 +252,68 @@ export default function App() {
         </div>
       </header>
 
-      <main id="main-content" className="mx-auto w-full max-w-[82rem] px-4 pt-5 sm:px-6 lg:px-8">
+      <main id="main-content" className="mx-auto w-full max-w-[90rem] px-3 pt-4 sm:px-5 lg:px-6">
+        {welcomeBanner && (
+          <div
+            role="status"
+            className="glass-panel mb-3 flex items-center justify-between gap-3 rounded-2xl border-l-4 border-l-grass px-4 py-2.5 text-sm font-medium text-ink"
+          >
+            <span>{welcomeBanner}</span>
+            <button
+              type="button"
+              onClick={() => setWelcomeBanner(null)}
+              aria-label="Dismiss sign in confirmation"
+              className="inline-flex min-h-[34px] min-w-[34px] shrink-0 items-center justify-center rounded-xl text-grey hover:bg-white/70 hover:text-ink"
+            >
+              <IconClose className="h-4 w-4" />
+            </button>
+          </div>
+        )}
+
+        {/* Admin Referee Quick-Bowl toolbar — visible only when signed in as admin */}
+        {auth.isAdmin && (
+          <section
+            aria-label="Referee bowl controls"
+            className="glass-panel mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5"
+          >
+            <div className="flex items-center gap-2">
+              <span className="rounded-md bg-grass/15 px-2 py-0.5 text-[11px] font-bold text-grass">
+                Referee
+              </span>
+              <span className="text-xs font-semibold text-ink">Bowl next delivery:</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {[
+                { label: 'Dot', outcome: 'dot' },
+                { label: '1', outcome: '1' },
+                { label: '4', outcome: '4' },
+                { label: '6', outcome: '6' },
+                { label: 'Wide', outcome: 'wide' },
+                { label: 'No-ball', outcome: 'noball' },
+                { label: 'Wicket', outcome: 'wicket' },
+              ].map((item) => (
+                <button
+                  key={item.outcome}
+                  type="button"
+                  disabled={simulating}
+                  onClick={() => handleAdminBowl(item.outcome)}
+                  className={`glass-control min-h-[34px] rounded-lg border px-2.5 font-score text-xs font-bold disabled:opacity-50 ${
+                    item.outcome === 'wicket'
+                      ? 'border-brick/40 bg-brick/10 text-brick hover:bg-brick hover:text-white'
+                      : item.outcome === '6'
+                        ? 'border-amber/60 bg-amber/20 text-ink hover:bg-amber'
+                        : item.outcome === '4'
+                          ? 'border-blue/35 bg-sky/75 text-blue hover:bg-blue hover:text-white'
+                          : 'border-line bg-white/80 text-ink hover:border-blue hover:bg-sky/50'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
         {simNotice && (
           <p role="status" className="mb-3 rounded-xl bg-sky px-3 py-1.5 text-xs font-semibold text-ink">
             {simNotice}
@@ -454,8 +538,16 @@ export default function App() {
       <AuthDialog
         open={authOpen}
         onClose={() => setAuthOpen(false)}
-        onLogin={auth.login}
-        onSignup={auth.signup}
+        onLogin={async (email, password) => {
+          const u = await auth.login(email, password);
+          handleAuthSuccess(u);
+          return u;
+        }}
+        onSignup={async (name, email, password) => {
+          const u = await auth.signup(name, email, password);
+          handleAuthSuccess(u);
+          return u;
+        }}
       />
     </div>
   );

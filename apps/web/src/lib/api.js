@@ -59,10 +59,10 @@ export const api = {
   getLeaderboard: (matchId) =>
     request(`/api/matches/${encodeURIComponent(matchId)}/leaderboard`),
   getChat: (matchId) => request(`/api/matches/${encodeURIComponent(matchId)}/chat`),
-  sendChat: (matchId, body) =>
+  sendChat: (matchId, text) =>
     request(`/api/matches/${encodeURIComponent(matchId)}/chat`, {
       method: 'POST',
-      body: { body },
+      body: { text },
     }),
   askMatch: (matchId, question) =>
     request(`/api/matches/${encodeURIComponent(matchId)}/ask`, {

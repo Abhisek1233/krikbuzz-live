@@ -159,6 +159,49 @@
   scale: 0.975;
 }
 
+/* Primary action button with vibrant ocean-blue hover (never harsh near-black) */
+.btn-primary {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--color-blue) 92%, var(--color-white) 8%) 0%,
+    var(--color-blue) 100%
+  );
+  color: var(--color-white);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--color-white) 28%, transparent),
+    0 6px 16px -8px color-mix(in oklab, var(--color-blue) 62%, transparent);
+}
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--color-blue) 82%, var(--color-sky) 18%) 0%,
+    color-mix(in oklab, var(--color-blue) 90%, var(--color-ink) 10%) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--color-white) 38%, transparent),
+    0 8px 20px -8px color-mix(in oklab, var(--color-blue) 75%, transparent);
+}
+
+/* Admin outfield-grass button with crisp emerald-grass hover */
+.btn-admin {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--color-grass) 92%, var(--color-white) 8%) 0%,
+    var(--color-grass) 100%
+  );
+  color: var(--color-white);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--color-white) 26%, transparent),
+    0 6px 16px -8px color-mix(in oklab, var(--color-grass) 58%, transparent);
+}
+.btn-admin:hover:not(:disabled) {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--color-grass) 84%, var(--color-white) 16%) 0%,
+    color-mix(in oklab, var(--color-grass) 90%, var(--color-ink) 10%) 100%
+  );
+}
+
 .glass-tabbar {
   background: color-mix(in oklab, var(--color-white) 92%, var(--color-sky) 8%);
   backdrop-filter: blur(28px) saturate(155%);

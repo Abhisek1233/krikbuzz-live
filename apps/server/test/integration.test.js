@@ -338,6 +338,21 @@ describe('Fan chat moderation & sliding window rate limit (M5)', () => {
     expect(injection.status).toBe(422);
   });
 
+  it('accepts { text } contract payload as well as { body }', async () => {
+    const signup = await request(baseUrl).post('/api/auth/signup').send({
+      name: 'Contract Fan',
+      email: 'contract@krikbuzz.local',
+      password: 'password123',
+    });
+    const res = await request(baseUrl)
+      .post('/api/matches/demo/chat')
+      .set('Authorization', `Bearer ${signup.body.token}`)
+      .send({ text: 'Clean straight drive!' });
+    expect(res.status).toBe(201);
+    expect(res.body.message.text).toBe('Clean straight drive!');
+    expect(res.body.message.body).toBe('Clean straight drive!');
+  });
+
   it('allows 5 messages in 10 seconds and rejects the 6th with 429', async () => {
     // Use a fresh fan so earlier blocked abuse/injection attempts do not consume their window
     const signup = await request(baseUrl).post('/api/auth/signup').send({

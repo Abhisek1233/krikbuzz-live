@@ -20,6 +20,7 @@ export function createChatRouter({ pool, bus, requireAuth, rateLimiter, moderato
                 u.name AS "userName",
                 u.role AS "userRole",
                 m.body,
+                m.body AS text,
                 m.created_at AS "createdAt"
          FROM messages m
          JOIN users u ON u.id = m.user_id
@@ -85,6 +86,7 @@ export function createChatRouter({ pool, bus, requireAuth, rateLimiter, moderato
 
       const message = {
         ...rows[0],
+        text: rows[0].body,
         userName: req.user.name,
         userRole: req.user.role,
       };

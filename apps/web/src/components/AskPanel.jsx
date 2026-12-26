@@ -130,7 +130,7 @@ export function AskPanel({ matchId, isAuthenticated, onRequireAuth }) {
             type="submit"
             disabled={loading}
             aria-label="Submit question"
-            className="glass-control inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-2xl bg-blue px-4 text-sm font-semibold text-white hover:bg-ink disabled:opacity-60"
+            className="glass-control btn-primary inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-2xl px-4 text-sm font-semibold disabled:opacity-60"
           >
             <IconSearch />
             <span>{loading ? '...' : 'Ask'}</span>

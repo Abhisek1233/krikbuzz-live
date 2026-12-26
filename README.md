@@ -102,7 +102,7 @@ krikbuzz-live/
 | `GET /api/matches/:id/predictions/me` | Signed in | User's recent prediction history |
 | `GET /api/matches/:id/leaderboard` | Public | `{leaderboard: [{rank, userId, name, points, settled, exact, adjacent}]}` (numeric ints) |
 | `GET /api/matches/:id/chat` | Public | Recent persisted chat messages |
-| `POST /api/matches/:id/chat` | Signed in | `201`; `422` abuse or prompt injection; `429` over 5 msgs / 10 s |
+| `POST /api/matches/:id/chat` | Signed in | Body `{text}` (also accepts `{body}`); `201`; `422` abuse or prompt injection; `429` over 5 msgs / 10 s |
 | `POST /api/matches/:id/ask` | Signed in | `{answer, intent, facts, balls}` with supporting deliveries |
 | `GET /api/matches/:id/summary` | Public | G2 innings summaries for current cycle |
 | `POST /api/matches/:id/simulate` | Admin | Optional `{outcome}`; bowls one ball through the same single-writer queue (`401`/`403`) |
