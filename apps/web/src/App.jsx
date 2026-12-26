@@ -137,7 +137,7 @@ export default function App() {
                 <path d="M6.5 8.5c3.5 3.5 7.5 3.5 11 7" strokeDasharray="2 2" />
               </svg>
             </span>
-            <span className="truncate font-score text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
+            <span className="whitespace-nowrap font-score text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
               Krikbuzz Live
             </span>
 
@@ -207,7 +207,7 @@ export default function App() {
                 type="button"
                 onClick={() => handleAdminBowl()}
                 disabled={simulating}
-                className="glass-control btn-admin min-h-[40px] rounded-xl px-3.5 text-xs font-semibold disabled:opacity-60"
+                className="glass-control btn-admin hidden sm:inline-flex min-h-[40px] items-center whitespace-nowrap rounded-xl px-3.5 text-xs font-semibold disabled:opacity-60"
               >
                 {simulating ? 'Bowling...' : 'Bowl ball'}
               </button>
@@ -233,7 +233,7 @@ export default function App() {
                     auth.logout();
                     setWelcomeBanner(null);
                   }}
-                  className="glass-control glass-pill min-h-[40px] rounded-xl px-3 text-xs font-semibold text-ink hover:border-blue hover:bg-sky/50"
+                  className="glass-control glass-pill min-h-[40px] whitespace-nowrap rounded-xl px-3 text-xs font-semibold text-ink hover:border-blue hover:bg-sky/50"
                 >
                   Sign out
                 </button>
@@ -242,7 +242,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setAuthOpen(true)}
-                className="glass-control btn-primary inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-4 text-xs font-semibold"
+                className="glass-control btn-primary inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-xl px-4 text-xs font-semibold"
               >
                 <IconUser />
                 <span>Sign in</span>
