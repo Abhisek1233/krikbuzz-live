@@ -502,10 +502,10 @@ export default function App() {
         )}
       </main>
 
-      {/* Mobile bottom liquid-glass tab bar (44px+ targets) */}
+      {/* Mobile bottom liquid-glass tab bar (44px+ targets + safe-area inset for gesture bars) */}
       <nav
         aria-label="Mobile match navigation"
-        className="glass-tabbar fixed inset-x-0 bottom-0 z-30 lg:hidden"
+        className="glass-tabbar fixed inset-x-0 bottom-0 z-30 pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         <div className="mx-auto grid max-w-lg grid-cols-5">
           {TABS.map((tab) => {
