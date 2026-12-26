@@ -118,7 +118,7 @@ export default function App() {
 
       {/* Top translucent liquid-glass header */}
       <header className="glass-header sticky top-0 z-30">
-        <div className="mx-auto flex w-full max-w-[92rem] items-center justify-between gap-3 px-3 py-2 sm:px-5 lg:px-6">
+        <div className="mx-auto flex w-full max-w-[82rem] items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-2.5">
             <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brick text-white shadow-sm">
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -229,7 +229,7 @@ export default function App() {
         </div>
       </header>
 
-      <main id="main-content" className="mx-auto w-full max-w-[92rem] px-3 pt-4 sm:px-5 lg:px-6">
+      <main id="main-content" className="mx-auto w-full max-w-[82rem] px-4 pt-5 sm:px-6 lg:px-8">
         {simNotice && (
           <p role="status" className="mb-3 rounded-xl bg-sky px-3 py-1.5 text-xs font-semibold text-ink">
             {simNotice}
@@ -310,7 +310,7 @@ export default function App() {
             </button>
           </section>
         ) : (
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22.5rem] xl:grid-cols-[minmax(0,1fr)_24.5rem] lg:items-start">
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20.5rem] xl:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
             {/* Primary column — scoreboard scrolls naturally for maximum reading room */}
             <div className="min-w-0 space-y-4">
               <Scoreboard
@@ -405,7 +405,7 @@ export default function App() {
             </div>
 
             {/* Desktop side-by-side Fan Chat rail */}
-            <aside aria-label="Live fan chat" className="hidden lg:block">
+            <aside aria-label="Live fan chat" className="hidden lg:block lg:sticky lg:top-[4.75rem]">
               <FanChatPanel
                 matchId={matchId}
                 messages={live.messages}

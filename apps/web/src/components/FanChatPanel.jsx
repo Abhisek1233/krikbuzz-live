@@ -68,7 +68,7 @@ export function FanChatPanel({
   return (
     <section
       aria-label="Fan chat"
-      className="glass-panel flex h-full min-h-[19rem] flex-col rounded-3xl p-4 lg:min-h-[26rem] lg:max-h-[calc(100dvh-7.5rem)] lg:sticky lg:top-[5.25rem]"
+      className="glass-panel flex h-full min-h-[19rem] flex-col rounded-3xl p-4 lg:h-[calc(100dvh-6rem)] lg:max-h-[42rem]"
     >
       <div className="mb-3 flex items-center justify-between border-b border-line/80 pb-2.5">
         <h2 className="font-score text-xl font-bold tracking-tight text-ink">Fan chat</h2>

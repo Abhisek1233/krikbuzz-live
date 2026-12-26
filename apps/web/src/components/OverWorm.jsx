@@ -30,9 +30,9 @@ export function OverWorm({ scorecard }) {
   );
   const yCeiling = Math.ceil(maxRuns / 10) * 10;
 
-  const width = 460;
-  const height = 160;
-  const pad = { top: 16, right: 20, bottom: 26, left: 34 };
+  const width = 820;
+  const height = 210;
+  const pad = { top: 18, right: 32, bottom: 28, left: 38 };
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
 
@@ -40,9 +40,9 @@ export function OverWorm({ scorecard }) {
   const yFor = (runs) => pad.top + plotH - (runs / yCeiling) * plotH;
 
   return (
-    <figure className="glass-inset rounded-2xl p-4">
+    <figure className="glass-inset rounded-2xl p-4 sm:p-5">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <figcaption className="font-score text-base font-bold tracking-tight text-ink">
+        <figcaption className="font-score text-lg font-bold tracking-tight text-ink">
           Over worm (cumulative runs)
         </figcaption>
         <div className="flex items-center gap-3 text-xs font-medium text-grey">
@@ -63,7 +63,7 @@ export function OverWorm({ scorecard }) {
         role="img"
         aria-label={`Cumulative runs worm chart comparing ${series.map((s) => s.fullName).join(' and ')} over ${maxOvers} overs`}
         viewBox={`0 0 ${width} ${height}`}
-        className="w-full h-auto max-h-[190px] overflow-visible"
+        className="w-full h-auto block"
       >
         <defs>
           <linearGradient id="worm-fill-1" x1="0" y1="0" x2="0" y2="1">
