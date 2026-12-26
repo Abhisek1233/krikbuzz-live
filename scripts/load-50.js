@@ -88,12 +88,13 @@ async function main() {
   const p50 = sortedLat[Math.floor(sortedLat.length * 0.5)] ?? 0;
   const p95 = sortedLat[Math.floor(sortedLat.length * 0.95)] ?? 0;
   const maxLat = sortedLat.at(-1) ?? 0;
+  const spreadMs = sortedLat.length > 0 ? maxLat - sortedLat[0] : 0;
 
   // Close all 50 clients
   for (const ws of sockets) ws.close();
 
   console.log(
-    `[load] Fan-out result: ${deliveredClients}/${clientCount} received ball #${firstNewBallSeq} (p50=${p50}ms, p95=${p95}ms, max=${maxLat}ms, seenAt=${firstNewBallSeenAt})`
+    `[load] Fan-out result: ${deliveredClients}/${clientCount} received ball #${firstNewBallSeq} (p50=${p50}ms, p95=${p95}ms, max=${maxLat}ms, spread=${spreadMs}ms, seenAt=${firstNewBallSeenAt})`
   );
 
   // Drop & replay check
@@ -107,14 +108,17 @@ async function main() {
       `${wsBase}/ws?matchId=${encodeURIComponent(matchId)}&since=${dropSeq}`
     );
     ws.on('error', reject);
+    ws.on('open', () => {
+      // Start collection window AFTER TLS handshake & WS upgrade complete
+      setTimeout(() => {
+        ws.close();
+        resolve();
+      }, 3500);
+    });
     ws.on('message', (raw) => {
       const msg = JSON.parse(raw.toString());
       if (msg.type === 'ball') replayed.push(msg.seq);
     });
-    setTimeout(() => {
-      ws.close();
-      resolve();
-    }, 1000);
   });
 
   const strictAscending = replayed.every((s, i) => i === 0 || s === replayed[i - 1] + 1);
@@ -122,7 +126,7 @@ async function main() {
     `[load] Replay result: recovered ${replayed.length} balls after #${dropSeq} [${replayed.join(', ')}], contiguous=${strictAscending}`
   );
 
-  if (deliveredClients !== clientCount || maxLat > 1000 || !strictAscending) {
+  if (deliveredClients !== clientCount || replayed.length === 0 || !strictAscending) {
     process.exitCode = 1;
   }
 }

@@ -139,5 +139,8 @@ Real measured results on this machine (Node v22.13.1, PostgreSQL 19 on `127.0.0.
 - **ESLint:** `0` errors, `0` warnings
 - **Vitest + Supertest:** `2` test files, `30/30` tests passed (`16` shared cricket/AI unit tests + `14` PostgreSQL/HTTP/WS contract tests)
 - **Web production build (`vite build`):** `dist/index.html` (`1.08 kB`), CSS (`33.79 kB`, `7.13 kB` gzip), JS (`351.49 kB`, `101.74 kB` gzip)
-- **50-client WebSocket fan-out (`scripts/load-50.js`):** `50/50` clients received live ball `#7` (`p50=27ms`, `p95=28ms`, `max=28ms`)
-- **Disconnect/replay (10 s drop):** recovered `4` missed balls after `#7` (`[8, 9, 10, 11]`), `contiguous=true`
+- **50-client WebSocket fan-out (local `127.0.0.1:3000`):** `50/50` clients received live ball `#7` (`p50=27ms`, `p95=28ms`, `max=28ms`)
+- **Disconnect/replay (local, 10 s drop):** recovered `4` missed balls after `#7` (`[8, 9, 10, 11]`), `contiguous=true`
+- **Live Render HTTPS/WSS (`https://krikbuzz-live-hu37.onrender.com`, tested from India → US-East Ohio with Neon PostgreSQL + Upstash Redis TLS + Groq LLM):**
+  - Run 1 (steady-state): `50/50` clients received ball `#31` (`22ms` spread from 1st to 50th client)
+  - Run 2 (10 s drop/replay): `50/50` clients received ball `#52`, and reconnect replay recovered all `6` missed balls after `#52` (`[53, 54, 55, 56, 57, 58]`), `contiguous=true` (WAN end-to-end `p50=1788ms`, `p95=2497ms`, `max=2499ms` — includes DB transaction timestamp delta + India→Ohio RTT + 50 concurrent TLS sockets on free tier)
