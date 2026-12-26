@@ -39,10 +39,25 @@ export default function App() {
   const [authOpen, setAuthOpen] = useState(false);
   const [simulating, setSimulating] = useState(false);
   const [simNotice, setSimNotice] = useState(null);
+  const [showMiniScore, setShowMiniScore] = useState(false);
 
   const auth = useAuth();
   const push = usePush();
   const live = useLiveMatch(matchId);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setShowMiniScore(window.scrollY > 210);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const miniInn =
+    live.scorecard?.innings.find((i) => i.number === live.scorecard.currentInnings) ??
+    live.scorecard?.innings[0] ??
+    null;
 
   useEffect(() => {
     api
@@ -103,7 +118,7 @@ export default function App() {
 
       {/* Top translucent liquid-glass header */}
       <header className="glass-header sticky top-0 z-30">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-3 py-2.5 sm:px-5">
+        <div className="mx-auto flex w-full max-w-[92rem] items-center justify-between gap-3 px-3 py-2 sm:px-5 lg:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
             <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brick text-white shadow-sm">
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -132,6 +147,31 @@ export default function App() {
               </label>
             )}
           </div>
+
+          {/* Compact mini-score pill shown ONLY after scrolling past the main scoreboard */}
+          {showMiniScore && miniInn && (
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="glass-pill hidden sm:inline-flex items-center gap-2 rounded-full bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-ink tabular-nums hover:border-blue"
+            >
+              <span
+                aria-hidden="true"
+                className={`h-2 w-2 rounded-full ${
+                  live.connectionState === 'live'
+                    ? 'animate-live-dot bg-grass'
+                    : live.connectionState === 'reconnecting'
+                      ? 'bg-amber'
+                      : 'bg-brick'
+                }`}
+              />
+              <span className="font-score text-sm font-bold">{miniInn.team?.shortName}</span>
+              <span className="font-score text-sm font-extrabold">
+                {miniInn.runs}/{miniInn.wickets}
+              </span>
+              <span className="text-grey">({miniInn.overs} ov)</span>
+            </button>
+          )}
 
           <div className="flex items-center gap-2">
             {push.available && (
@@ -189,7 +229,7 @@ export default function App() {
         </div>
       </header>
 
-      <main id="main-content" className="mx-auto max-w-6xl px-3 pt-4 sm:px-5">
+      <main id="main-content" className="mx-auto w-full max-w-[92rem] px-3 pt-4 sm:px-5 lg:px-6">
         {simNotice && (
           <p role="status" className="mb-3 rounded-xl bg-sky px-3 py-1.5 text-xs font-semibold text-ink">
             {simNotice}
@@ -270,25 +310,23 @@ export default function App() {
             </button>
           </section>
         ) : (
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22.5rem] lg:items-start">
-            {/* Primary column */}
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22.5rem] xl:grid-cols-[minmax(0,1fr)_24.5rem] lg:items-start">
+            {/* Primary column — scoreboard scrolls naturally for maximum reading room */}
             <div className="min-w-0 space-y-4">
-              <div className="lg:sticky lg:top-[4.75rem] lg:z-20">
-                <Scoreboard
-                  scorecard={live.scorecard}
-                  connectionState={live.connectionState}
-                  savedOfflineAt={live.savedOfflineAt}
-                  lastBallEvent={live.lastBallEvent}
-                />
-              </div>
+              <Scoreboard
+                scorecard={live.scorecard}
+                connectionState={live.connectionState}
+                savedOfflineAt={live.savedOfflineAt}
+                lastBallEvent={live.lastBallEvent}
+              />
 
               {/* Desktop glass tabs */}
               <div className="glass-panel rounded-3xl p-4 sm:p-5">
                 <nav
                   aria-label="Match views"
-                  className="mb-4 hidden border-b border-line/80 lg:block"
+                  className="mb-4 hidden border-b border-line/80 pb-1 lg:block"
                 >
-                  <div role="tablist" aria-label="Match sections" className="flex gap-1">
+                  <div role="tablist" aria-label="Match sections" className="inline-flex gap-1 rounded-2xl bg-sky/45 p-1">
                     {TABS.filter((t) => t.desktop).map((tab, idx) => {
                       const selected =
                         activeTab === tab.id || (activeTab === 'chat' && tab.id === 'live');
@@ -302,8 +340,10 @@ export default function App() {
                           aria-selected={selected}
                           onClick={() => setActiveTab(tab.id)}
                           onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                          className={`inline-flex min-h-[44px] items-center gap-1.5 px-4 text-sm font-semibold transition-colors ${
-                            selected ? 'text-blue' : 'text-grey hover:text-ink'
+                          className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-xl px-4 text-sm font-semibold transition-colors ${
+                            selected
+                              ? 'bg-white text-blue shadow-xs'
+                              : 'text-grey hover:bg-white/50 hover:text-ink'
                           }`}
                         >
                           <Icon />

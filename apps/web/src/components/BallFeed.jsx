@@ -86,10 +86,18 @@ export function BallFeed({ balls, commentary, lastBallEvent }) {
               const overDisplay = `${Math.max(0, ball.over - 1)}.${ball.ball}`;
               const isFresh = ball.seq === lastBallEvent?.seq;
 
+              const accentClass = ball.wicket
+                ? 'border-l-[3px] border-l-brick pl-3 bg-brick/[0.03]'
+                : ball.runs.bat === 6
+                  ? 'border-l-[3px] border-l-amber pl-3 bg-amber/[0.05]'
+                  : ball.runs.bat === 4
+                    ? 'border-l-[3px] border-l-blue pl-3 bg-sky/30'
+                    : 'border-l-[3px] border-l-transparent pl-3';
+
               return (
                 <li
                   key={ball.seq}
-                  className={`flex items-start gap-3 px-1 py-3 ${
+                  className={`flex items-start gap-3 py-3 pr-2 transition-colors ${accentClass} ${
                     isFresh ? 'animate-row-enter' : ''
                   }`}
                 >

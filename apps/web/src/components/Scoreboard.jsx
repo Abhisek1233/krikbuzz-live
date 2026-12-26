@@ -2,24 +2,24 @@ import { ballBadgeLabel } from '@krikbuzz/shared';
 
 function circleToneClass(ball) {
   if (!ball) {
-    return 'bg-white/45 border-line/90 text-grey';
+    return 'bg-white/45 border-dashed border-grey/30 text-grey';
   }
   if (ball.isWicket) {
-    return 'bg-brick border-brick text-white shadow-sm';
+    return 'bg-brick border-brick text-white shadow-[0_3px_10px_-2px_color-mix(in_oklab,var(--color-brick)_45%,transparent)]';
   }
   if (ball.batRuns === 6) {
-    return 'bg-amber border-amber text-ink shadow-sm';
+    return 'bg-amber border-amber text-ink shadow-[0_3px_10px_-2px_color-mix(in_oklab,var(--color-amber)_55%,transparent)]';
   }
   if (ball.batRuns === 4) {
-    return 'bg-blue border-blue text-white shadow-sm';
+    return 'bg-blue border-blue text-white shadow-[0_3px_10px_-2px_color-mix(in_oklab,var(--color-blue)_45%,transparent)]';
   }
   if (ball.extraType === 'wide' || ball.extraType === 'noball') {
-    return 'bg-white/85 border-amber text-ink';
+    return 'bg-white/95 border-amber text-ink shadow-xs';
   }
   if (ball.runs === 0) {
-    return 'bg-white/80 border-grey/35 text-grey';
+    return 'bg-white/85 border-grey/30 text-grey';
   }
-  return 'bg-white/95 border-blue/35 text-ink';
+  return 'bg-white border-blue/40 text-ink shadow-xs';
 }
 
 function ConnectionBadge({ state, savedOfflineAt }) {
@@ -29,22 +29,22 @@ function ConnectionBadge({ state, savedOfflineAt }) {
 
   if (state === 'live') {
     return (
-      <span className="glass-pill inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold text-grass">
-        <span className="inline-block h-2 w-2 rounded-full bg-grass" aria-hidden="true" />
+      <span className="glass-pill inline-flex items-center gap-1.5 rounded-full border-grass/25 bg-white/85 px-3 py-1 text-xs font-semibold text-grass">
+        <span className="animate-live-dot inline-block h-2 w-2 rounded-full bg-grass" aria-hidden="true" />
         Live
       </span>
     );
   }
   if (state === 'reconnecting') {
     return (
-      <span className="glass-pill inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold text-ink">
+      <span className="glass-pill inline-flex items-center gap-1.5 rounded-full border-amber/50 bg-white/85 px-3 py-1 text-xs font-semibold text-ink">
         <span className="inline-block h-2 w-2 rounded-full bg-amber" aria-hidden="true" />
         Catching up
       </span>
     );
   }
   return (
-    <span className="glass-pill inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold text-brick">
+    <span className="glass-pill inline-flex items-center gap-1.5 rounded-full border-brick/30 bg-white/85 px-3 py-1 text-xs font-semibold text-brick">
       <span className="inline-block h-2 w-2 rounded-full bg-brick" aria-hidden="true" />
       Offline{timeStr ? ` · saved ${timeStr}` : ''}
     </span>
@@ -78,25 +78,27 @@ export function Scoreboard({ scorecard, connectionState, savedOfflineAt, lastBal
 
   const isWicketPulse = lastBallEvent?.isWicket;
   const scoreBumpKey = `score-${activeInn.runs}-${activeInn.wickets}`;
+  const totalBalls = Math.max(1, (scorecard.maxOvers || 5) * 6);
+  const progressPct = Math.min(100, Math.round((activeInn.legalBalls / totalBalls) * 100));
 
   return (
     <section
       aria-label="Live scoreboard"
-      className={`glass-scoreboard rounded-3xl p-4 sm:p-5 ${
+      className={`glass-scoreboard rounded-3xl p-4 sm:px-6 sm:py-5 ${
         isWicketPulse ? 'animate-wicket-pulse' : ''
       }`}
     >
-      {/* Top row: team name, match state, connection pill */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span className="glass-pill inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl font-score text-sm font-bold text-blue">
+      {/* Top row: team emblem, match state, connection pill */}
+      <div className="relative flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-blue/25 bg-white/90 font-score text-base font-extrabold text-blue shadow-xs">
             {activeInn.team?.shortName ?? 'TM'}
           </span>
           <div className="min-w-0">
-            <h1 className="truncate font-score text-2xl font-bold leading-none tracking-tight text-ink sm:text-3xl">
+            <h1 className="truncate font-score text-2xl font-extrabold leading-none tracking-tight text-ink sm:text-[1.95rem]">
               {activeInn.team?.name ?? 'Match'}
             </h1>
-            <p className="mt-0.5 text-xs font-medium text-grey">
+            <p className="mt-1 text-xs font-medium text-grey">
               Innings {activeInn.number} vs {activeInn.bowlingTeam?.name} · Cycle {scorecard.cycle}
             </p>
           </div>
@@ -105,11 +107,11 @@ export function Scoreboard({ scorecard, connectionState, savedOfflineAt, lastBal
       </div>
 
       {/* Center hero score + rates */}
-      <div className="mt-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 border-b border-white/70 pb-3">
+      <div className="relative mt-3.5 flex flex-wrap items-end justify-between gap-x-5 gap-y-2.5 border-b border-white/80 pb-3.5">
         <div className="flex items-baseline gap-3">
           <span
             key={scoreBumpKey}
-            className="animate-score-bump font-score text-5xl font-extrabold leading-none tracking-tight text-ink tabular-nums sm:text-6xl"
+            className="animate-score-bump font-score text-5xl font-extrabold leading-none tracking-tight text-ink tabular-nums sm:text-[3.85rem]"
           >
             {activeInn.runs}/{activeInn.wickets}
           </span>
@@ -119,22 +121,22 @@ export function Scoreboard({ scorecard, connectionState, savedOfflineAt, lastBal
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-sm tabular-nums">
-          <span className="glass-pill rounded-xl px-2.5 py-1 font-medium text-ink">
-            <span className="text-grey">RR </span>
-            <strong className="font-score text-base font-bold">{activeInn.runRate}</strong>
+          <span className="glass-pill rounded-xl bg-white/85 px-3 py-1.5 font-medium text-ink">
+            <span className="text-xs text-grey">RR </span>
+            <strong className="font-score text-lg font-bold leading-none">{activeInn.runRate}</strong>
           </span>
           {activeInn.target !== null && (
             <>
-              <span className="glass-pill rounded-xl px-2.5 py-1 font-medium text-ink">
-                <span className="text-grey">Need </span>
-                <strong className="font-score text-base font-bold">
+              <span className="glass-pill rounded-xl bg-white/85 px-3 py-1.5 font-medium text-ink">
+                <span className="text-xs text-grey">Need </span>
+                <strong className="font-score text-lg font-bold leading-none">
                   {activeInn.runsNeeded} ({activeInn.ballsRemaining})
                 </strong>
               </span>
               {activeInn.requiredRate && (
-                <span className="glass-pill rounded-xl px-2.5 py-1 font-medium text-ink">
-                  <span className="text-grey">RRR </span>
-                  <strong className="font-score text-base font-bold">
+                <span className="glass-pill rounded-xl bg-white/85 px-3 py-1.5 font-medium text-ink">
+                  <span className="text-xs text-grey">RRR </span>
+                  <strong className="font-score text-lg font-bold leading-none">
                     {activeInn.requiredRate}
                   </strong>
                 </span>
@@ -144,9 +146,19 @@ export function Scoreboard({ scorecard, connectionState, savedOfflineAt, lastBal
         </div>
       </div>
 
+      {/* Slim innings progress bar */}
+      <div className="relative mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-white/65" aria-hidden="true">
+        <div
+          className={`h-full rounded-full transition-[width] duration-500 ease-out ${
+            activeInn.number === 2 ? 'bg-grass' : 'bg-blue'
+          }`}
+          style={{ width: `${progressPct}%` }}
+        />
+      </div>
+
       {/* Result or innings context banner */}
       {(scorecard.result || scorecard.status === 'innings_break' || (firstInn && activeInn.number === 2)) && (
-        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+        <div className="relative mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
           {scorecard.result ? (
             <span className="rounded-xl bg-grass px-2.5 py-1 text-white">{scorecard.result}</span>
           ) : scorecard.status === 'innings_break' ? (
@@ -166,8 +178,8 @@ export function Scoreboard({ scorecard, connectionState, savedOfflineAt, lastBal
       )}
 
       {/* Crease batters and current bowler */}
-      <div className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
-        <div className="glass-pill flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-2xl px-3 py-2">
+      <div className="relative mt-3 grid gap-2 text-sm sm:grid-cols-2">
+        <div className="glass-pill flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-2xl bg-white/85 px-3.5 py-2.5">
           <div className="flex min-w-0 items-center gap-1.5 font-semibold text-ink">
             <span className="truncate">{strikerObj?.name ?? activeInn.striker}*</span>
             <span className="text-grey tabular-nums">
@@ -184,7 +196,7 @@ export function Scoreboard({ scorecard, connectionState, savedOfflineAt, lastBal
           )}
         </div>
 
-        <div className="glass-pill flex items-center justify-between gap-2 rounded-2xl px-3 py-2">
+        <div className="glass-pill flex items-center justify-between gap-2 rounded-2xl bg-white/85 px-3.5 py-2.5">
           <span className="truncate font-semibold text-ink">
             {bowlerObj?.name ?? activeInn.currentBowler}
           </span>
@@ -195,7 +207,7 @@ export function Scoreboard({ scorecard, connectionState, savedOfflineAt, lastBal
       </div>
 
       {/* Signature Over Strip */}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="relative mt-3.5 flex flex-wrap items-center justify-between gap-2">
         <div
           className="flex flex-wrap items-center gap-2"
           role="group"
@@ -236,7 +248,7 @@ export function Scoreboard({ scorecard, connectionState, savedOfflineAt, lastBal
           ))}
         </div>
 
-        <span className="text-xs font-semibold text-grey tabular-nums">
+        <span className="rounded-lg bg-white/75 px-2.5 py-1 text-xs font-semibold text-grey tabular-nums">
           Over {activeInn.currentOverNumber}
         </span>
       </div>

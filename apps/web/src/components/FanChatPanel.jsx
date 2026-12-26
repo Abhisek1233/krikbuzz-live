@@ -84,31 +84,50 @@ export function FanChatPanel({
             <p className="mt-1 text-xs text-grey">Call a boundary, wicket, or match finish.</p>
           </div>
         ) : (
-          messages.map((msg) => (
-            <article key={msg.id} className="glass-inset rounded-2xl px-3 py-2">
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="truncate text-xs font-bold text-ink">
-                  {msg.userName}
-                  {msg.userRole === 'admin' && (
-                    <span className="ml-1.5 rounded bg-sky px-1.5 py-0.5 text-[10px] font-semibold text-blue">
-                      Referee
-                    </span>
-                  )}
-                </span>
-                <time
-                  dateTime={msg.createdAt}
-                  className="shrink-0 text-[11px] text-grey tabular-nums"
+          messages.map((msg) => {
+            const initials = (msg.userName || 'F')
+              .split(/\s+/)
+              .slice(0, 2)
+              .map((part) => part[0]?.toUpperCase() || '')
+              .join('');
+            return (
+              <article key={msg.id} className="glass-inset flex items-start gap-2.5 rounded-2xl px-3 py-2.5">
+                <span
+                  aria-hidden="true"
+                  className={`mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-score text-xs font-bold ${
+                    msg.userRole === 'admin'
+                      ? 'bg-brick text-white'
+                      : 'bg-sky text-blue border border-blue/15'
+                  }`}
                 >
-                  {new Date(msg.createdAt).toLocaleTimeString([], {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
-                </time>
-              </div>
-              {/* Rendered strictly as plain text */}
-              <p className="mt-0.5 break-words text-sm leading-snug text-ink">{msg.body}</p>
-            </article>
-          ))
+                  {initials}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="truncate text-xs font-bold text-ink">
+                      {msg.userName}
+                      {msg.userRole === 'admin' && (
+                        <span className="ml-1.5 rounded bg-sky px-1.5 py-0.5 text-[10px] font-semibold text-blue">
+                          Referee
+                        </span>
+                      )}
+                    </span>
+                    <time
+                      dateTime={msg.createdAt}
+                      className="shrink-0 text-[11px] text-grey tabular-nums"
+                    >
+                      {new Date(msg.createdAt).toLocaleTimeString([], {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </time>
+                  </div>
+                  {/* Rendered strictly as plain text */}
+                  <p className="mt-0.5 break-words text-sm leading-snug text-ink">{msg.body}</p>
+                </div>
+              </article>
+            );
+          })
         )}
         <div ref={endRef} />
       </div>
